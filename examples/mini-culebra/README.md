@@ -8,7 +8,7 @@ working, against `culebra` itself.
 
 | What | `vmlib.h` says | Here |
 |---|---|---|
-| The owned stack | "Deterministic drop for cycles: the owned stack (culebra's design)." | `class R { __drop__() {...} }` and `{__drop__: fn () {...}}`, and `samples/drops.cul` |
+| The owned stack | "Deterministic drop for cycles: the owned stack (culebra's design)." | `class R { drop() {...} }` and `{drop: fn () {...}}`, and `samples/drops.cul` |
 | A Scope's explicit release order | "A front end that needs reverse declaration order across the two hands the scope its release list as an optional second child." | Every block, `Binder::release_list` |
 | `entry_frame_drops = false` | "That is culebra's rule for top-level bindings (only top-level defers run at exit)." | `main.cc`, plus a `[0, 0)` Scope on `funcs[0]` |
 
@@ -112,10 +112,10 @@ Two things follow, and both fall out of one convention rather than being
 arranged:
 
 **Giving the destructor is the registration.** `ObjectObj::set_drop`
-calls `owned_register`, so `{__drop__: fn () {...}}` is a resource from the
-moment the literal is built -- the binder gives the object its `__drop__`
+calls `owned_register`, so `{drop: fn () {...}}` is a resource from the
+moment the literal is built -- the binder gives the object its `drop`
 property's value as its destructor instead of storing a property named
-`"__drop__"`. No key reaches it: a program that writes a key, with whatever
+`"drop"`. No key reaches it: a program that writes a key, with whatever
 bytes, writes a property, and makes nothing a resource.
 
 **Every function's parameter 0 is `self`.** That is this binder's one
@@ -123,7 +123,7 @@ structural convention, and it is not an invention: culebra's own
 `{iter: fn () { self }}` needs it. It means a method reaches its receiver,
 an object literal's own functions do too -- and the drop protocol needs no
 special case at all, because "called with the object as its one argument"
-lands exactly in `self`. A class's `__drop__()` method is given to each
+lands exactly in `self`. A class's `drop()` method is given to each
 instance as its destructor verbatim.
 
 ## Classes, without a class in the IR
@@ -135,13 +135,13 @@ fields whose meta is its class; `C.new(...)` is a constructor this binder
 synthesizes:
 
 ```
-C = {}, kind record ["class", "C", nil, <new>, { m: <m>, __drop__: <__drop__> }]
+C = {}, kind record ["class", "C", nil, <new>, { m: <m>, drop: <drop> }]
 C["new"] = MakeClosure(<synthesized ctor>, over the cell holding C)
 C["name"] = "C"
 
 ctor(self, args...):
   inst = {}, meta C
-  dropset(inst, record(C).methods["__drop__"])   ; when the class declares one
+  dropset(inst, record(C).methods["drop"])   ; when the class declares one
   record(C).new(inst, args...)
   return inst
 ```
@@ -153,7 +153,7 @@ rather than on the class value, because a class value is a program
 object: its fields are `new` and its `name`, it prints as `{new:
 [function], name: 'Point'}`, and a program can index and write it like
 any object. So a method named `new` or `name` meets neither field, one
-named `__drop__` makes no *class* a resource, and nothing a program writes on
+named `drop` makes no *class* a resource, and nothing a program writes on
 the class -- under whatever key -- reaches a method, the constructor or
 the class's name.
 

@@ -8,7 +8,7 @@
 //     (culebra's design)." An Object given a callable destructor (DropSet)
 //     is a resource: its destructor runs when its count reaches zero, at the
 //     exit of the scope that owns the cycle it is in, or in the collection
-//     that condemns it. `class R { __drop__() {...} }` and `{__drop__: fn () {...}}`
+//     that condemns it. `class R { drop() {...} }` and `{drop: fn () {...}}`
 //     are the two ways a program here makes one, and samples/drops.cul is
 //     the timing, checked line for line against `culebra`.
 //   * **A Scope's explicit release order.** "A front end that needs reverse
@@ -95,10 +95,9 @@ constexpr int64_t kClassMethods = kClassOwn + 1;
 // such a write can reach.
 constexpr char kNewField[] = "new";
 constexpr char kNameField[] = "name";
-// The property that is an object's destructor, in culebra (`drop` is an
-// ordinary name there); here it is the object's destructor (DropSet), which
-// no key reaches.
-constexpr char kDropField[] = "__drop__";
+// The property that is an object's destructor, in culebra; here it is the
+// object's destructor (DropSet), which no key reaches.
+constexpr char kDropField[] = "drop";
 
 SrcPos pos_of(const Ast& a) {
   return {static_cast<uint32_t>(a.line), static_cast<uint32_t>(a.column)};
@@ -1045,9 +1044,9 @@ struct Binder {
     return b.scope(mark, end, body);
   }
 
-  // class C { new(...) {...} m(...) {...} __drop__() {...} }
+  // class C { new(...) {...} m(...) {...} drop() {...} }
   //
-  //   M = { m: <m>, __drop__: <__drop__> }    -- the method table
+  //   M = { m: <m>, drop: <drop> }    -- the method table
   //   R = ["class", "C", nil, <new>, M]
   //   C = {}   -- a cell; C's meta and M's are both R
   //   C["new"] = MakeClosure(<synthesized constructor>, over C)
@@ -1058,7 +1057,7 @@ struct Binder {
   //
   // The constructor is what turns the class into an instance: a fresh
   // object whose meta is M (so a method call can find its methods) and,
-  // when the class declares one, `__drop__` as its destructor (DropSet, so the
+  // when the class declares one, `drop` as its destructor (DropSet, so the
   // object *is* a resource). Giving it one is what puts it on the owned
   // stack; everything about when its destructor runs follows from that.
   NodeId emit_class(const Ast& a, FnCtx& ctx) {
@@ -1335,15 +1334,15 @@ struct Binder {
         return b.array_lit(items);
       }
       case "objectlit"_: {
-        // A `__drop__` property is the object's destructor (DropSet), not a
-        // property named "__drop__": giving it one is what registers the
+        // A `drop` property is the object's destructor (DropSet), not a
+        // property named "drop": giving it one is what registers the
         // object on the owned stack, which is the whole of "this literal
-        // is a resource". The entries before the first `__drop__` are the
+        // is a resource". The entries before the first `drop` are the
         // literal; that one and any after it are given or stored in
         // source order, as the literal would have run them, on the
-        // object a Let holds -- which a literal ending in its `__drop__`,
+        // object a Let holds -- which a literal ending in its `drop`,
         // the usual shape, needs not: DropSet answers the object it gave
-        // the destructor, so the literal and its `__drop__` are one
+        // the destructor, so the literal and its `drop` are one
         // expression.
         const size_t n = a.nodes.size();
         size_t first = n;

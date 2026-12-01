@@ -4,13 +4,13 @@
 # checked against culebra itself.
 #
 # An Object whose destructor is a callable is a resource. Two ways to make
-# one: a class with a `__drop__()` method, and an object literal with a
-# `__drop__` property -- which becomes the object's destructor, kept where no key
+# one: a class with a `drop()` method, and an object literal with a `drop`
+# property -- which becomes the object's destructor, kept where no key
 # reaches it, so a program cannot forge or read it by spelling a key.
 
 class R {
   new(id) { self.id = id }
-  __drop__() { println("  drop {self.id}") }
+  drop() { println("  drop {self.id}") }
 }
 
 # Reverse declaration order at the scope's exit. Note the last binding: a
@@ -99,7 +99,7 @@ loops()
 
 # An object literal is a resource too, when it carries a drop.
 fn literal() {
-  let o = {name: 'o', __drop__: fn () { println('  literal drop') }}
+  let o = {name: 'o', drop: fn () { println('  literal drop') }}
   println('  literal body')
   nil
 }
@@ -113,7 +113,7 @@ literal()
 let log = []
 class C {
   new(lg) { self.log = lg }
-  __drop__() { self.log.push(1) }
+  drop() { self.log.push(1) }
 }
 fn cyclic() {
   let a = C.new(log)
@@ -148,7 +148,7 @@ println("dropped with its holder: {log.size()}")
 class Tagged {
   new(id) { self.id = id }
   name() { "tagged {self.id}" }
-  __drop__() { println("  drop {self.id}") }
+  drop() { println("  drop {self.id}") }
 }
 fn temporaries() {
   println(Tagged.new('t').name())
@@ -161,7 +161,7 @@ temporaries()
 # is done with it, before the next one runs, not when its function ends.
 class Counter {
   new(id) { self.id = id; self.n = 0 }
-  __drop__() { println("  drop {self.id}") }
+  drop() { println("  drop {self.id}") }
 }
 fn compound() {
   Counter.new('c').n += 1
