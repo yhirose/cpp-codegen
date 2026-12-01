@@ -4,7 +4,7 @@
 // unmodified under `culebra`, and the golden files were captured that way.
 //
 // What it covers: `let`/`mut` bindings, `fn` declarations and anonymous
-// `fn`/`|x|` lambdas, closures, `class` with `new`, methods and `drop`,
+// `fn`/`|x|` lambdas, closures, `class` with `new`, methods and `__drop__`,
 // objects and arrays, `if`/`else` and `try`/`catch` as *expressions*,
 // `while`, `for ... in`, `break`/`continue`, `return`, `throw`, `defer`,
 // `yield` and `yield from`, and interpolated `"{...}"` strings. What it
