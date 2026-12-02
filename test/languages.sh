@@ -46,7 +46,7 @@ if [ "${BASH_VERSINFO[0]}" -lt 4 ] ||
 fi
 
 # A version matches when it is this one or a release of it: 3.14 is any
-# 3.14.x, and 0.8.0 is exactly 0.8.0 (not a 0.8.0-37-g6447b28d build from
+# 3.14.x, and 0.9.0 is exactly 0.9.0 (not a 0.9.0-37-g6447b28d build from
 # between releases).
 #
 # python 3.14: CPython rewords its messages between minor releases -- 3.14
@@ -54,7 +54,7 @@ fi
 #   values to unpack" its count -- and mini-python's words are 3.14's.
 # ruby 3.3: 3.4 changed Hash#inspect from {"a"=>1} to {"a" => 1}, and
 #   mini-ruby prints the former.
-# culebra 0.8.0: culebra is not at 1.0 and its output moves between
+# culebra 0.9.0: culebra is not at 1.0 and its output moves between
 #   releases -- 0.5.0 began answering type_of with an object's class
 #   ("Point", and "Class" for the class) where 0.4.0 said "Object", and
 #   printing a class value with its name -- and even between the commits
@@ -72,7 +72,7 @@ fi
 # Guile 3.0) or at a current one (Node's LTS), so that what checks the
 # goldens does not move under them when a newer one comes out.
 declare -A LANG_VERSION=(
-  [python]=3.14 [ruby]=3.3 [lua]=5.4 [scheme]=3.0 [culebra]=0.8.0 [js]=24
+  [python]=3.14 [ruby]=3.3 [lua]=5.4 [scheme]=3.0 [culebra]=0.9.0 [js]=24
   [csharp]=8.0 [go]=1.27.3
 )
 LANG_VERSION[pl0]=${LANG_VERSION[culebra]}
